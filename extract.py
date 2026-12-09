@@ -1,6 +1,7 @@
 import os
 import fitz  # PyMuPDF
 from llama_index.core import Document
+#extract.py permet d'extraire le texte, les tableaux et les images d'un document PDF de maintenance. Il utilise PyMuPDF pour lire le PDF et créer des documents indexables pour chaque type de contenu. Les images sont sauvegardées dans un répertoire spécifique pour une utilisation ultérieure.
 
 PDF_PATH = "data/maintenance.pdf"
 IMG_DIR = "data/images"

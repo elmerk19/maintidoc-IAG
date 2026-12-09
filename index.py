@@ -2,6 +2,7 @@ from llama_index.core import VectorStoreIndex, StorageContext, Settings
 from llama_index.core.node_parser import SentenceSplitter
 from llama_index.embeddings.ollama import OllamaEmbedding
 from llama_index.vector_stores.postgres import PGVectorStore
+#index.py permet d'indexer le texte et les tableaux extraits d'un document PDF de maintenance dans une base de données PostgreSQL. Il utilise le modèle d'embeddings Ollama pour créer des vecteurs de représentation du contenu, puis stocke ces vecteurs dans PGVector pour permettre des recherches ultérieures basées sur le contenu du PDF.
 
 from extract import extract_all
 

@@ -2,6 +2,7 @@ from importlib import import_module
 from llama_index.core import VectorStoreIndex, Settings
 from llama_index.embeddings.ollama import    OllamaEmbedding
 from llama_index.vector_stores.postgres import PGVectorStore
+#rag.py permet de fournir une fonction ask() pour interroger le modèle de question-réponse basé sur le document PDF indexé. Il utilise Ollama pour les embeddings et la génération de réponses, et PGVector pour stocker et rechercher les vecteurs de représentation du contenu du PDF.
 
 Ollama = import_module("llama_index.llms.ollama").Ollama
 

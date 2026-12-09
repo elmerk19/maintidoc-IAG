@@ -4,6 +4,7 @@ from llama_index.core import Document, VectorStoreIndex, StorageContext, Setting
 from llama_index.embeddings.ollama import OllamaEmbedding
 from llama_index.vector_stores.postgres import PGVectorStore
 from extract import render_pages
+#describe_images.py permet de décrire les images et les tableaux présents dans un document PDF de maintenance. Il utilise le modèle Ollama pour générer des descriptions détaillées en français pour chaque figure et tableau, puis indexe ces descriptions dans une base de données PostgreSQL pour une recherche ultérieure.
 
 Settings.embed_model = OllamaEmbedding(model_name="nomic-embed-text")
 Settings.llm = None
