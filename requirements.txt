@@ -8,6 +8,8 @@ ollama
 langchain-ollama
 langgraph
 streamlit
+fastapi
+uvicorn
 torch
 transformers
 pillow
