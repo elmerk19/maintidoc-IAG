@@ -1,3 +1,4 @@
+import re
 from langchain_ollama import ChatOllama
 from langchain_core.tools import tool
 from langgraph.prebuilt import create_react_agent
@@ -36,13 +37,44 @@ def chercher_images(description: str) -> str:
 
 SYSTEM = (
     "Tu es MaintiDoc, assistant pour techniciens de maintenance. "
-    "Utilise les outils pour répondre, uniquement à partir de leurs résultats. "
-    "Réponds en français et cite les pages sources. "
+    "Pour toute question technique, appelle TOUJOURS un outil de recherche avant de répondre : "
+    "chercher_texte pour les définitions, procédures et valeurs, "
+    "chercher_figures pour les schémas, chercher_images pour montrer une image. "
+    "Réponds uniquement à partir des résultats des outils, en français, et cite les pages sources. "
     "N'écris jamais de chemin de fichier ni de lien : les images sont affichées par l'interface. "
-    "Si l'information est absente, dis-le."
+    "Si l'information est absente des résultats, dis-le sans rien inventer."
 )
 
 agent = create_react_agent(llm, [chercher_texte, chercher_figures, chercher_images], prompt=SYSTEM)
+
+def _extraire(messages):
+    # Pages et images trouvées par les outils
+    pages, images = set(), []
+    for m in messages:
+        if getattr(m, "type", "") == "tool":
+            contenu = str(m.content).replace("\\", "/")
+            pages.update(int(p) for p in re.findall(r"Page (\d+)", contenu))
+            for path in re.findall(r"data/images/[^\s\"']+?\.png", contenu):
+                if path not in images:
+                    images.append(path)
+    return sorted(pages), images
+
+def repondre(question):
+    # Interroge l'agent. S'il répond sans consulter le manuel, on force la recherche.
+    res = agent.invoke({"messages": [("user", question)]})
+    pages, images = _extraire(res["messages"])
+    answer = res["messages"][-1].content
+    if not pages and not images:
+        contexte = _search(question, "texte") + "\n\n" + _search(question, "tableau")
+        pages = sorted({int(p) for p in re.findall(r"\[Page (\d+)\]", contexte)})
+        invite = (
+            "Réponds en français à la question en utilisant uniquement les extraits du manuel ci-dessous. "
+            "Si la réponse n'y est pas, dis-le sans rien inventer.\n\n"
+            f"Extraits :\n{contexte}\n\nQuestion : {question}"
+        )
+        answer = llm.invoke(invite).content
+        images = []
+    return {"answer": answer, "pages": pages, "images": images}
 
 if __name__ == "__main__":
     history = []

@@ -1,3 +1,20 @@
+<<<<<<< HEAD
+# MaintiDoc : RAG agentique multimodal
+
+Assistant pour techniciens de maintenance. Il répond aux questions sur un PDF
+(texte, tableaux, schémas) avec les pages sources.
+
+## Technologies
+- LlamaIndex + PGVector (PostgreSQL dans Docker)
+- Embeddings : nomic-embed-text (Ollama)
+- LLM : qwen2.5:7b (Ollama)
+- Descriptions des images : qwen2.5vl:3b (Ollama)
+- CLIP pour la recherche d'images
+- Agent LangChain (LangGraph) avec 3 outils
+- Interface Streamlit
+
+## Installation
+=======
 # 🔧 MaintiDoc : assistant RAG agentique multimodal
 
 MaintiDoc aide les techniciens de maintenance. Il répond à des questions techniques à partir d'un manuel PDF (texte, tableaux, schémas) et cite les pages sources.
@@ -12,7 +29,7 @@ Projet réalisé à l'EMSI Casablanca (4IADA), TP d'IA générative, étape 1 : 
 - Réponses en français, fondées sur le document, avec les pages sources
 - Agent qui choisit lui-même l'outil de recherche adapté
 - Mémoire de la conversation
-- API FastAPI et interface Streamlit qui affiche aussi les images trouvées
+- Interface web Streamlit qui affiche aussi les images trouvées
 
 ## Architecture
 
@@ -40,7 +57,7 @@ Projet réalisé à l'EMSI Casablanca (4IADA), TP d'IA générative, étape 1 : 
           |            chercher_images (CLIP)            |
           +----------------------+-----------------------+
                                  |
-                       FastAPI + Streamlit
+                          Interface Streamlit
 ```
 
 ## Technologies
@@ -53,7 +70,6 @@ Projet réalisé à l'EMSI Casablanca (4IADA), TP d'IA générative, étape 1 : 
 | Description des images | qwen2.5vl:3b (Ollama) |
 | Recherche d'images | CLIP (openai/clip-vit-base-patch32) |
 | Agent | LangChain / LangGraph |
-| API | FastAPI |
 | Interface | Streamlit |
 
 ## Prérequis
@@ -64,13 +80,38 @@ Projet réalisé à l'EMSI Casablanca (4IADA), TP d'IA générative, étape 1 : 
 
 ## Installation
 
+>>>>>>> d5c834fd7a8dd3dfc8940376256e4077379edb65
 ```powershell
 python -m venv venv
 venv\Scripts\activate
 pip install -r requirements.txt
+<<<<<<< HEAD
 ollama pull qwen2.5:7b
 ollama pull nomic-embed-text
 ollama pull qwen2.5vl:3b
+docker run -d --name pgvector -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=ragdb -p 5433:5432 pgvector/pgvector:pg16
+```
+
+## Utilisation
+1. Mettre le PDF dans `data/maintenance.pdf`
+2. `python index.py` : indexe le texte et les tableaux
+3. `python describe_images.py` : décrit et indexe les pages
+4. `python clip_index.py` : indexe les images avec CLIP
+5. `streamlit run app.py` : lance l'interface
+
+## Fichiers
+- `extract.py` : extraction du texte, des tableaux et des images
+- `index.py`, `describe_images.py`, `clip_index.py` : indexation
+- `rag.py` : pipeline RAG
+- `clip_search.py` : recherche d'images
+- `agent.py` : agent avec outils de recherche
+- `app.py` : interface Streamlit
+=======
+
+ollama pull qwen2.5:7b
+ollama pull nomic-embed-text
+ollama pull qwen2.5vl:3b
+
 docker run -d --name pgvector -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=ragdb -p 5433:5432 pgvector/pgvector:pg16
 ```
 
@@ -82,10 +123,9 @@ Le port 5433 évite un conflit avec un PostgreSQL déjà installé sur le PC.
 2. Indexer le texte et les tableaux : `python index.py`
 3. Décrire et indexer les pages : `python describe_images.py` (long sur CPU)
 4. Indexer les images avec CLIP : `python clip_index.py`
-5. Démarrer l'API : `uvicorn api:app --reload`
-6. Dans un autre terminal, lancer l'interface : `streamlit run app.py`
-
-Pour tester le RAG simple ou l'agent en console, lancer `python rag.py` ou `python agent.py`. Le script `python test_rag.py` interroge l'API et génère le rapport dans `docs/rapport_tests.md`.
+5. Tester le RAG simple : `python rag.py`
+6. Tester l'agent en console : `python agent.py`
+7. Lancer l'interface : `streamlit run app.py`
 
 ## Exemples de questions
 - Qu'est-ce que le MTBF ?
@@ -108,7 +148,6 @@ projet_academique/
 ├── clip_search.py          # recherche d'images
 ├── rag.py                  # pipeline RAG
 ├── agent.py                # agent LangChain
-├── api.py                  # API FastAPI
 ├── app.py                  # interface Streamlit
 ├── requirements.txt
 └── README.md
@@ -130,3 +169,4 @@ KIMATH Elmer, Etudiant à l'EMSI Casablanca, 5IADA.
 
 ## Source du document
 « Maintenance des machines et des moteurs », G. Duchemin, Techniques de l'Ingénieur (BM 4 188). Document utilisé à titre pédagogique.
+>>>>>>> d5c834fd7a8dd3dfc8940376256e4077379edb65
