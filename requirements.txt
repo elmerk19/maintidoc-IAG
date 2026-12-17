@@ -13,3 +13,4 @@ uvicorn
 torch
 transformers
 pillow
+mcp<2

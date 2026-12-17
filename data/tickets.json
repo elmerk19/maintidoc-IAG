@@ -1,0 +1,19 @@
+[
+  {
+    "id": "T-0001",
+    "equipment_id": "MOTEUR-02",
+    "title": "Surveiller la teneur en fer de l'huile",
+    "description": "Suivi mensuel de l'analyse d'huile",
+    "status": "ouvert",
+    "key": "initial"
+  },
+  {
+    "id": "T-0002",
+    "equipment_id": "POMPE-01",
+    "title": "Intervention à prévoir sur POMPE-01",
+    "description": "Demande : Prépare un ticket pour POMPE-01\nDernière intervention : Remplacement des joints de la pompe à combustible",
+    "status": "ouvert",
+    "created_by": "technicien1",
+    "key": "3c446a8377441bba77638abc3f2af9ff10e1776463d7079fba4d923726aff06a"
+  }
+]
