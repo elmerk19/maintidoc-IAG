@@ -5,3 +5,6 @@ data/images/
 data/maintenance.pdfdata/tickets.json
 data/uploads/
 .pytest_cache/
+.env
+.pytest_cache/
+docs/evaluation_resultats.json

@@ -5,11 +5,12 @@ from langgraph.prebuilt import create_react_agent
 from llama_index.core.vector_stores import MetadataFilters, MetadataFilter
 #agent.py permet de créer un agent conversationnel qui utilise les outils de recherche pour répondre aux questions sur le document PDF de maintenance. 
 #Il combine les fonctionnalités de recherche dans le texte, les tableaux et les descriptions d'images pour fournir des réponses précises et contextualisées.
+from config import OLLAMA_URL
 from rag import index
 from clip_search import search_images
 
 # keep_alive garde le modèle en mémoire ; num_predict limite la longueur de la réponse
-llm = ChatOllama(model="qwen2.5:7b", temperature=0, keep_alive="30m", num_predict=400)
+llm = ChatOllama(model="qwen2.5:7b", temperature=0, keep_alive="30m", num_predict=400, base_url=OLLAMA_URL)
 
 def _search(question, type_):
     filters = MetadataFilters(filters=[MetadataFilter(key="type", value=type_)])
