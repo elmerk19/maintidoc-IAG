@@ -8,9 +8,14 @@ ollama
 langchain-ollama
 langgraph
 streamlit
+requests
 fastapi
 uvicorn
+python-multipart
+mcp<2
+pydantic
 torch
 transformers
 pillow
-mcp<2
+python-telegram-bot
+python-dotenv

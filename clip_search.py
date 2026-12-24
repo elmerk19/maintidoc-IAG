@@ -1,7 +1,7 @@
 import torch
 from transformers import CLIPModel, CLIPProcessor
 from llama_index.core.vector_stores import VectorStoreQuery
-from llama_index.vector_stores.postgres import PGVectorStore
+from config import pg_store
 #clip_search.py permet de rechercher des images dans un document PDF de maintenance en utilisant le modèle CLIP. 
 #Il génère un vecteur de représentation pour une question textuelle et interroge la base de données PostgreSQL contenant les vecteurs d'images indexés pour trouver les images les plus pertinentes correspondant à la question.
 
@@ -17,11 +17,7 @@ def to_tensor(out, projection):
         out = projection(out)
     return out
 
-store = PGVectorStore.from_params(
-    database="ragdb", host="localhost", port=5433,
-    user="postgres", password="postgres",
-    table_name="clip_images", embed_dim=512,
-)
+store = pg_store("clip_images", 512)
 
 def search_images(question, k=3):
     inputs = processor(text=[question], return_tensors="pt", padding=True)

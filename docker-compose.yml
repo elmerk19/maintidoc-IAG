@@ -1,0 +1,75 @@
+# MaintiDoc : Docker Compose
+#   Base seule (indexation et lancement sur le PC) :  docker compose up -d db
+#   API + interface :                                  docker compose --profile app up --build -d
+#   API + interface + bot Telegram :                   docker compose --profile app --profile bot up --build -d
+# Ollama reste sur le PC (host.docker.internal) pour utiliser les modèles déjà téléchargés.
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: ragdb
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d ragdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    profiles: ["app"]
+    build: .
+    image: maintidoc:latest
+    command: uvicorn api:app --host 0.0.0.0 --port 8000
+    environment:
+      PG_HOST: db
+      PG_PORT: "5432"
+      OLLAMA_URL: http://host.docker.internal:11434
+      OLLAMA_HOST: http://host.docker.internal:11434
+      APPROVAL_SECRET: ${APPROVAL_SECRET:-secret-de-demo-a-changer}
+      HF_HOME: /cache/huggingface
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./data:/app/data
+      - hfcache:/cache
+    ports:
+      - "8000:8000"
+      - "8501:8501"   # interface Streamlit : le service ui partage le réseau de l'api
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  ui:
+    profiles: ["app"]
+    image: maintidoc:latest
+    command: streamlit run app.py --server.address 0.0.0.0 --server.port 8501 --server.headless true
+    network_mode: "service:api"   # app.py appelle http://localhost:8000
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  bot:
+    profiles: ["bot"]
+    image: maintidoc:latest
+    command: python bot.py
+    env_file: .env
+    environment:
+      API_URL: http://api:8000
+    volumes:
+      - ./data:/app/data
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  hfcache:
