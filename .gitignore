@@ -8,3 +8,5 @@ data/uploads/
 .env
 .pytest_cache/
 docs/evaluation_resultats.json
+.venv/
+.env
